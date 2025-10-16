@@ -181,7 +181,13 @@ module RailsSemanticLogger
           )
         end
 
-        if defined?(::ActiveJob::LogSubscriber)
+        if defined?(::ActiveJob::StructuredEventSubscriber)
+          RailsSemanticLogger.swap_subscriber(
+            ::ActiveJob::StructuredEventSubscriber,
+            RailsSemanticLogger::ActiveJob::LogSubscriber,
+            :active_job
+          )
+        elsif defined?(::ActiveJob::LogSubscriber)
           RailsSemanticLogger.swap_subscriber(
             ::ActiveJob::LogSubscriber,
             RailsSemanticLogger::ActiveJob::LogSubscriber,
@@ -193,11 +199,19 @@ module RailsSemanticLogger
         if defined?(::ActiveRecord)
           require "active_record/log_subscriber"
 
-          RailsSemanticLogger.swap_subscriber(
-            ::ActiveRecord::LogSubscriber,
-            RailsSemanticLogger::ActiveRecord::LogSubscriber,
-            :active_record
-          )
+          if defined?(::ActiveRecord::StructuredEventSubscriber)
+            RailsSemanticLogger.swap_subscriber(
+              ::ActiveRecord::StructuredEventSubscriber,
+              RailsSemanticLogger::ActiveRecord::LogSubscriber,
+              :active_record
+            )
+          else
+            RailsSemanticLogger.swap_subscriber(
+              ::ActiveRecord::LogSubscriber,
+              RailsSemanticLogger::ActiveRecord::LogSubscriber,
+              :active_record
+            )
+          end
         end
 
         # Rack
@@ -215,34 +229,59 @@ module RailsSemanticLogger
           require "action_view/log_subscriber"
 
           RailsSemanticLogger::ActionView::LogSubscriber.rendered_log_level = :info if config.rails_semantic_logger.rendered
-          RailsSemanticLogger.swap_subscriber(
-            ::ActionView::LogSubscriber,
-            RailsSemanticLogger::ActionView::LogSubscriber,
-            :action_view
-          )
+          if defined?(::ActionView::StructuredEventSubscriber)
+            RailsSemanticLogger.swap_subscriber(
+              ::ActionView::StructuredEventSubscriber,
+              RailsSemanticLogger::ActionView::LogSubscriber,
+              :action_view
+            )
+          else
+            RailsSemanticLogger.swap_subscriber(
+              ::ActionView::LogSubscriber,
+              RailsSemanticLogger::ActionView::LogSubscriber,
+              :action_view
+            )
+          end
         end
 
         # Action Controller
         if defined?(::ActionController)
+          require "action_controller/structured_event_subscriber"
           require "action_controller/log_subscriber"
 
           RailsSemanticLogger::ActionController::LogSubscriber.action_message_format = config.rails_semantic_logger.action_message_format
-          RailsSemanticLogger.swap_subscriber(
-            ::ActionController::LogSubscriber,
-            RailsSemanticLogger::ActionController::LogSubscriber,
-            :action_controller
-          )
+          if defined?(::ActionController::StructuredEventSubscriber)
+            RailsSemanticLogger.swap_subscriber(
+              ::ActionController::StructuredEventSubscriber,
+              RailsSemanticLogger::ActionController::LogSubscriber,
+              :action_controller
+            )
+          else
+            RailsSemanticLogger.swap_subscriber(
+              ::ActionController::LogSubscriber,
+              RailsSemanticLogger::ActionController::LogSubscriber,
+              :action_controller
+            )
+          end
         end
 
         # Action Mailer
         if defined?(::ActionMailer)
           require "action_mailer/log_subscriber"
 
-          RailsSemanticLogger.swap_subscriber(
-            ::ActionMailer::LogSubscriber,
-            RailsSemanticLogger::ActionMailer::LogSubscriber,
-            :action_mailer
-          )
+          if defined?(::ActionMailer::StructuredEventSubscriber)
+            RailsSemanticLogger.swap_subscriber(
+              ::ActionMailer::StructuredEventSubscriber,
+              RailsSemanticLogger::ActionMailer::LogSubscriber,
+              :action_mailer
+            )
+          else
+            RailsSemanticLogger.swap_subscriber(
+              ::ActionMailer::LogSubscriber,
+              RailsSemanticLogger::ActionMailer::LogSubscriber,
+              :action_mailer
+            )
+          end
         end
 
         require("rails_semantic_logger/extensions/sidekiq/sidekiq") if defined?(::Sidekiq)
